@@ -82,6 +82,10 @@ name = "send_to_channel"
 required-features = ["tg-mcp-session/sqlite-storage"]
 
 [[example]]
+name = "export_invite"
+required-features = ["tg-mcp-session/sqlite-storage"]
+
+[[example]]
 name = "create_channel"
 required-features = ["tg-mcp-session/sqlite-storage"]
 
