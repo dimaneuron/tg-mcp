@@ -1,6 +1,66 @@
 # tg-mcp
 
-A set of Rust crates to interact with Telegram's API.
+A set of Rust crates to interact with Telegram's API, plus **tg-mcp-server** — a
+Model Context Protocol (MCP) server that exposes Telegram to AI agents.
+
+> A fork of the excellent [grammers] project, rebranded and extended.
+
+## tg-mcp-server
+
+An MCP server over stdio that lets any MCP client (Claude, Cursor, BB, …) use a
+full Telegram account via MTProto — not just bots.
+
+### Install
+
+Download a prebuilt binary from [Releases], or build from source (Rust 1.80+):
+
+```sh
+cargo build --release -p tg-mcp-server
+# binary: target/release/tg-mcp-server
+```
+
+### Setup
+
+1. Get a free `api_id` / `api_hash` at <https://my.telegram.org> (API development tools).
+2. Log in by scanning a QR code with your Telegram app:
+
+```sh
+export TG_ID=12345 TG_HASH=abcdef0123456789
+tg-mcp-server login        # prints a QR (also saved to login-qr.png)
+```
+
+The session is stored at `~/.tg-mcp/session.db` (override with `TG_SESSION`).
+The session file grants full access to the account — keep it secret.
+
+### Run
+
+```sh
+tg-mcp-server serve        # MCP over stdio (default)
+```
+
+Example MCP client config (e.g. for Claude Desktop / BB mcp-hub):
+
+```json
+{
+  "tg": {
+    "command": "/path/to/tg-mcp-server",
+    "args": ["serve"],
+    "env": { "TG_ID": "12345", "TG_HASH": "abcdef0123456789" }
+  }
+}
+```
+
+### Tools
+
+| Tool            | Description                                        |
+|-----------------|----------------------------------------------------|
+| `whoami`        | Authorized account info (id, name, username, phone)|
+| `list_dialogs`  | Recent chats: users, groups, channels              |
+| `get_history`   | Read recent messages of a chat                     |
+| `send_message`  | Send text to a user, group or channel              |
+| `create_channel`| Create a broadcast channel                         |
+
+## Library crates
 
 ## Current status
 
