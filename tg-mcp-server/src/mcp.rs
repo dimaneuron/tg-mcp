@@ -12,6 +12,30 @@ const EMPTY_SCHEMA: &str = "{\"type\":\"object\",\"properties\":{}}";
 fn tools() -> Vec<Value> {
     vec![
         json!({
+            "name": "tl_search",
+            "description": "Search the raw Telegram API schema (TL) for functions and types. Use it to discover what can be called via the invoke tool.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "query": { "type": "string", "description": "Case-insensitive substring of a function/type name, e.g. \"channel\" or \"JoinChannel\"" },
+                    "limit": { "type": "integer", "description": "Max results (default 20)" }
+                },
+                "required": ["query"]
+            }
+        }),
+        json!({
+            "name": "invoke",
+            "description": "Invoke ANY raw Telegram MTProto function by name with JSON parameters (schema-driven). Abstract types need \"@type\" naming the constructor, e.g. {\"id\": {\"@type\": \"InputPeerChannel\", \"channel_id\": 123, \"access_hash\": \"456\"}}. See tl_search for names and signatures. bytes/hex fields take base64/hex strings.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "function": { "type": "string", "description": "Full function name, e.g. channels.InviteToChannel" },
+                    "params": { "type": "object", "description": "Parameters as JSON (optional ones may be omitted)" }
+                },
+                "required": ["function"]
+            }
+        }),
+        json!({
             "name": "whoami",
             "description": "Get the authorized Telegram account (id, name, username, phone).",
             "inputSchema": serde_json::from_str::<Value>(EMPTY_SCHEMA).unwrap()
@@ -65,7 +89,10 @@ fn tools() -> Vec<Value> {
     ]
 }
 
-pub async fn run(client: Arc<tg_mcp_client::Client>) -> Result<(), Box<dyn std::error::Error>> {
+pub async fn run(
+    client: Arc<tg_mcp_client::Client>,
+    raw: Arc<crate::raw::RawInvoker>,
+) -> Result<(), Box<dyn std::error::Error>> {
     let tg = Telegram::new(Arc::clone(&client));
     let stdin = BufReader::new(tokio::io::stdin());
     let mut stdout = tokio::io::stdout();
@@ -122,6 +149,19 @@ pub async fn run(client: Arc<tg_mcp_client::Client>) -> Result<(), Box<dyn std::
                     .unwrap_or_else(|| json!({}));
 
                 let result: ToolResult = match name.as_str() {
+                    "tl_search" => {
+                        let query = arg_str(&args, "query").unwrap_or_default();
+                        Ok(raw.schema.search(&query, arg_u32(&args, "limit", 20)))
+                    }
+                    "invoke" => {
+                        let function = arg_str(&args, "function");
+                        match function {
+                            Some(f) => raw
+                                .invoke(&f, args.get("params").cloned().unwrap_or_else(|| json!({})))
+                                .await,
+                            None => Err("missing required argument: function".into()),
+                        }
+                    }
                     "whoami" => tg.whoami().await,
                     "list_dialogs" => {
                         tg.list_dialogs(arg_u32(&args, "limit", 30)).await

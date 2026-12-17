@@ -8,6 +8,7 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 tg-mcp-client = { version = "0.12.0", path = "../tg-mcp-client" }
+tg-mcp-tl-parser = { path = "../tg-mcp-tl-parser", version = "2.0.0" }
 tg-mcp-mtsender = { path = "../tg-mcp-mtsender", version = "0.12.0" }
 tg-mcp-tl-types = { path = "../tg-mcp-tl-types", version = "0.12.0" }
 tg-mcp-session = { version = "0.12.0", path = "../tg-mcp-session", features = [

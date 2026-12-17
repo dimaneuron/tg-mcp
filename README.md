@@ -59,6 +59,8 @@ Example MCP client config (e.g. for Claude Desktop / BB mcp-hub):
 | `get_history`   | Read recent messages of a chat                     |
 | `send_message`  | Send text to a user, group or channel              |
 | `create_channel`| Create a broadcast channel                         |
+| `tl_search`     | Search the raw TL schema for functions/types       |
+| `invoke`        | Call ANY MTProto function by name with JSON params |
 
 ## Library crates
 

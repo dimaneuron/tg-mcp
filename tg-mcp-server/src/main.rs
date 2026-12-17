@@ -8,6 +8,7 @@
 //! session database path, defaults to ~/.tg-mcp/session.db).
 
 mod mcp;
+mod raw;
 mod telegram;
 
 use std::sync::Arc;
@@ -41,13 +42,19 @@ fn credentials() -> Result<(i32, String), String> {
     Ok((id, hash.trim().to_string()))
 }
 
-async fn open_client() -> Result<tg_mcp_client::Client, Box<dyn std::error::Error>> {
+async fn open_client() -> Result<(tg_mcp_client::Client, raw::RawInvoker), Box<dyn std::error::Error>> {
     let (api_id, _hash) = credentials().map_err(|e| e.to_string())?;
     let session = Arc::new(SqliteSession::open(session_path()).await?);
     let SenderPool { runner, handle, .. } = tg_mcp_mtsender::SenderPool::new(Arc::clone(&session), api_id);
-    let client = tg_mcp_client::Client::new(handle);
+    let client = tg_mcp_client::Client::new(handle.clone());
     tokio::spawn(runner.run());
-    Ok(client)
+
+    let invoker = raw::RawInvoker {
+        schema: Arc::new(raw::TlSchema::parse().map_err(|e| format!("schema error: {e}"))?),
+        handle: handle.thin.clone(),
+        session: Arc::clone(&session),
+    };
+    Ok((client, invoker))
 }
 
 #[tokio::main(flavor = "current_thread")]
@@ -85,7 +92,7 @@ fn print_help() {
 async fn login() -> Result<(), Box<dyn std::error::Error>> {
     use tokio::io::AsyncWriteExt;
 
-    let client = open_client().await?;
+    let (client, _invoker) = open_client().await?;
     let (api_id, api_hash) = credentials()?;
 
     if client.is_authorized().await? {
@@ -145,11 +152,11 @@ async fn login() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn serve() -> Result<(), Box<dyn std::error::Error>> {
-    let client = open_client().await?;
+    let (client, invoker) = open_client().await?;
     if !client.is_authorized().await? {
         return Err("not authorized; run `tg-mcp-server login` first".into());
     }
 
     let client = Arc::new(client);
-    mcp::run(client).await
+    mcp::run(client, Arc::new(invoker)).await
 }
