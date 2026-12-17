@@ -1,26 +1,27 @@
 [workspace]
 members = [
-    "grammers",
-    "grammers-client",
-    "grammers-crypto",
-    "grammers-mtproto",
-    "grammers-mtsender",
-    "grammers-session",
-    "grammers-tl-gen",
-    "grammers-tl-parser",
-    "grammers-tl-types",
+    "tg-mcp",
+    "tg-mcp-client",
+    "tg-mcp-crypto",
+    "tg-mcp-mtproto",
+    "tg-mcp-mtsender",
+    "tg-mcp-server",
+    "tg-mcp-session",
+    "tg-mcp-tl-gen",
+    "tg-mcp-tl-parser",
+    "tg-mcp-tl-types",
 ]
 resolver = "2"
 
 [patch.crates-io]
-grammers-client = { path = "grammers-client" }
-grammers-crypto = { path = "grammers-crypto" }
-grammers-mtproto = { path = "grammers-mtproto" }
-grammers-mtsender = { path = "grammers-mtsender" }
-grammers-session = { path = "grammers-session" }
-grammers-tl-gen = { path = "grammers-tl-gen" }
-grammers-tl-parser = { path = "grammers-tl-parser" }
-grammers-tl-types = { path = "grammers-tl-types" }
+tg-mcp-client = { path = "tg-mcp-client" }
+tg-mcp-crypto = { path = "tg-mcp-crypto" }
+tg-mcp-mtproto = { path = "tg-mcp-mtproto" }
+tg-mcp-mtsender = { path = "tg-mcp-mtsender" }
+tg-mcp-session = { path = "tg-mcp-session" }
+tg-mcp-tl-gen = { path = "tg-mcp-tl-gen" }
+tg-mcp-tl-parser = { path = "tg-mcp-tl-parser" }
+tg-mcp-tl-types = { path = "tg-mcp-tl-types" }
 
 [workspace.dependencies]
 tracing = "0.1.44"

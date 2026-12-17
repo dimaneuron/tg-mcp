@@ -1,0 +1,36 @@
+   Compiling tg-mcp-client v0.12.0 (/Users/dimaneuron/tg-mcp/tg-mcp-client)
+    Finished `release` profile [optimized] target(s) in 8.01s
+     Running `target/release/examples/dialogs`
+[32m INFO[0m [2mtg_mcp_mtsender::net::tcp[0m[2m:[0m connecting...
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m enqueueing request invokeWithLayer to be serialized
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m serialized request [3mreq_id[0m[2m=[0mda9b0d0d [3mreq_name[0m[2m=[0m"invokeWithLayer" [3mmsg_id[0m[2m=[0mMsgId(7720170064917543840)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m sent request with [3mpair[0m[2m=[0mMsgIdPair { msg_id: MsgId(7720170064917543840), container_msg_id: MsgId(7720170064917543840) }
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[32m INFO[0m [2mtg_mcp_mtproto::mtp::encrypted[0m[2m:[0m got bad salt; salts have been reset down to a single one
+[32m INFO[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m incorrect server salt; re-sending request [3mrequest[0m[2m=[0mMsgId(7720170064917543840)
+[32m INFO[0m [2mtg_mcp_mtproto::mtp::encrypted[0m[2m:[0m only one future salt remaining; asking for more salts
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[32m INFO[0m [2mtg_mcp_mtproto::mtp::encrypted[0m[2m:[0m got 64 future salts
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m serialized request [3mreq_id[0m[2m=[0mda9b0d0d [3mreq_name[0m[2m=[0m"invokeWithLayer" [3mmsg_id[0m[2m=[0mMsgId(7720170066611199844)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m sent request with [3mpair[0m[2m=[0mMsgIdPair { msg_id: MsgId(7720170066611199844), container_msg_id: MsgId(7720170066611231840) }
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m got result [3mres_id[0m[2m=[0mcc1a241e [3mres_name[0m[2m=[0m"config" [3mrequest[0m[2m=[0mMsgId(7720170066611199844)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m enqueueing request updates.getState to be serialized
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m serialized request [3mreq_id[0m[2m=[0medd4882a [3mreq_name[0m[2m=[0m"updates.getState" [3mmsg_id[0m[2m=[0mMsgId(7720170067801747140)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m sent request with [3mpair[0m[2m=[0mMsgIdPair { msg_id: MsgId(7720170067801747140), container_msg_id: MsgId(7720170067801771136) }
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m got result [3mres_id[0m[2m=[0ma56c2a3e [3mres_name[0m[2m=[0m"updates.state" [3mrequest[0m[2m=[0mMsgId(7720170067801747140)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m enqueueing request messages.getDialogs to be serialized
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m serialized request [3mreq_id[0m[2m=[0ma0f4cb4f [3mreq_name[0m[2m=[0m"messages.getDialogs" [3mmsg_id[0m[2m=[0mMsgId(7720170069347147140)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m sent request with [3mpair[0m[2m=[0mMsgIdPair { msg_id: MsgId(7720170069347147140), container_msg_id: MsgId(7720170069347167136) }
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m got result [3mres_id[0m[2m=[0md1747044 [3mres_name[0m[2m=[0m"messages.dialogsSlice" [3mrequest[0m[2m=[0mMsgId(7720170069347147140)
+[32m INFO[0m [2mdialogs[0m[2m:[0m Showing up to 2 dialogs:
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m enqueueing request messages.getDialogs to be serialized
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m serialized request [3mreq_id[0m[2m=[0ma0f4cb4f [3mreq_name[0m[2m=[0m"messages.getDialogs" [3mmsg_id[0m[2m=[0mMsgId(7720170070287991136)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m sent request with [3mpair[0m[2m=[0mMsgIdPair { msg_id: MsgId(7720170070287991136), container_msg_id: MsgId(7720170070288047136) }
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m got result [3mres_id[0m[2m=[0m2dfdd993 [3mres_name[0m[2m=[0m"messages.dialogs" [3mrequest[0m[2m=[0mMsgId(7720170070287991136)
+[32m INFO[0m [2mdialogs[0m[2m:[0m -     777000 Telegram
+[32m INFO[0m [2mdialogs[0m[2m:[0m - 8834982049 План идеального отпуска

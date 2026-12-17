@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 LICENSE = '''\
-// Copyright 2020 - developers of the `grammers` project.
+// Copyright 2020 - developers of the `tg-mcp` project.
 //
 // Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
 // https://www.apache.org/licenses/LICENSE-2.0> or the MIT license
@@ -28,7 +28,7 @@ def check_fmt_extra():
 	ok = True
 	for root, _dirs, files in os.walk('.'):
 		root = root.replace(os.path.sep, '/')
-		if not root.startswith('./grammers'):
+		if not root.startswith('./tg-mcp'):
 			continue
 		for file in files:
 			if file.lower().endswith('.rs'):
@@ -82,7 +82,7 @@ def check_license():
 	ok = True
 	for root, _dirs, files in os.walk('.'):
 		root = root.replace(os.path.sep, '/')
-		if not root.startswith('./grammers'):
+		if not root.startswith('./tg-mcp'):
 			continue
 		for file in files:
 			if file.lower().endswith('.rs') and not root.endswith('/examples'):

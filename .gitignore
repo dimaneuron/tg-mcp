@@ -8,3 +8,11 @@ testbed.rs
 
 # scraped docs
 *.json
+*.session
+.env.local
+.env
+qr.png
+login-qr.png
+*.log
+dialogs.session
+.tg-mcp/

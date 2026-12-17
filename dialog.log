@@ -1,0 +1,29 @@
+    Finished `release` profile [optimized] target(s) in 0.50s
+     Running `target/release/examples/dialogs`
+[32m INFO[0m [2mtg_mcp_mtsender::net::tcp[0m[2m:[0m connecting...
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m enqueueing request invokeWithLayer to be serialized
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m serialized request [3mreq_id[0m[2m=[0mda9b0d0d [3mreq_name[0m[2m=[0m"invokeWithLayer" [3mmsg_id[0m[2m=[0mMsgId(7720166870834623616)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m sent request with [3mpair[0m[2m=[0mMsgIdPair { msg_id: MsgId(7720166870834623616), container_msg_id: MsgId(7720166870834623616) }
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[32m INFO[0m [2mtg_mcp_mtproto::mtp::encrypted[0m[2m:[0m got bad salt; salts have been reset down to a single one
+[32m INFO[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m incorrect server salt; re-sending request [3mrequest[0m[2m=[0mMsgId(7720166870834623616)
+[32m INFO[0m [2mtg_mcp_mtproto::mtp::encrypted[0m[2m:[0m only one future salt remaining; asking for more salts
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[32m INFO[0m [2mtg_mcp_mtproto::mtp::encrypted[0m[2m:[0m got 64 future salts
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m serialized request [3mreq_id[0m[2m=[0mda9b0d0d [3mreq_name[0m[2m=[0m"invokeWithLayer" [3mmsg_id[0m[2m=[0mMsgId(7720166872707534916)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m sent request with [3mpair[0m[2m=[0mMsgIdPair { msg_id: MsgId(7720166872707534916), container_msg_id: MsgId(7720166872707698912) }
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m got result [3mres_id[0m[2m=[0mcc1a241e [3mres_name[0m[2m=[0m"config" [3mrequest[0m[2m=[0mMsgId(7720166872707534916)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m enqueueing request updates.getState to be serialized
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m serialized request [3mreq_id[0m[2m=[0medd4882a [3mreq_name[0m[2m=[0m"updates.getState" [3mmsg_id[0m[2m=[0mMsgId(7720166873721538916)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m sent request with [3mpair[0m[2m=[0mMsgIdPair { msg_id: MsgId(7720166873721538916), container_msg_id: MsgId(7720166873721590912) }
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m got rpc error [3merror[0m[2m=[0mRpcError { error_code: 401, error_message: "AUTH_KEY_UNREGISTERED" }
+[32m INFO[0m [2mdialogs[0m[2m:[0m Signing in...
+Enter your phone number (international format): [34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m enqueueing request auth.sendCode to be serialized
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m serialized request [3mreq_id[0m[2m=[0ma677244f [3mreq_name[0m[2m=[0m"auth.sendCode" [3mmsg_id[0m[2m=[0mMsgId(7720166916843811876)
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m sent request with [3mpair[0m[2m=[0mMsgIdPair { msg_id: MsgId(7720166916843811876), container_msg_id: MsgId(7720166916843871872) }
+[34mDEBUG[0m [2mtg_mcp_mtproto::connection[0m[2m:[0m deserializing valid transport packet...
+[34mDEBUG[0m [2mtg_mcp_mtsender::sender[0m[2m:[0m got result [3mres_id[0m[2m=[0m5e002502 [3mres_name[0m[2m=[0m"auth.sentCode" [3mrequest[0m[2m=[0mMsgId(7720166916843811876)
+Enter the code you received: 

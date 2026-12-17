@@ -1,0 +1,26 @@
+[package]
+name = "tg-mcp-server"
+version = "0.1.0"
+description = "MCP server exposing Telegram (MTProto) tools via tg-mcp-client"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+tg-mcp-client = { version = "0.12.0", path = "../tg-mcp-client" }
+tg-mcp-mtsender = { path = "../tg-mcp-mtsender", version = "0.12.0" }
+tg-mcp-tl-types = { path = "../tg-mcp-tl-types", version = "0.12.0" }
+tg-mcp-session = { version = "0.12.0", path = "../tg-mcp-session", features = [
+    "sqlite-storage",
+] }
+serde_json = "1.0"
+tokio = { version = "1.54.1", default-features = false, features = [
+    "rt", "macros", "io-util", "io-std", "time", "signal"
+] }
+qrcode = { version = "0.14", default-features = false, features = ["image"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+base64 = "0.22"
+
+[[bin]]
+name = "tg-mcp-server"
+path = "src/main.rs"

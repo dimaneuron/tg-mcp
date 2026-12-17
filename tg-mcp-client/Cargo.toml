@@ -1,0 +1,90 @@
+[package]
+name = "tg-mcp-client"
+version = "0.12.0"
+authors = ["Lonami Exo <totufals@hotmail.com>"]
+license = "MIT OR Apache-2.0"
+description = """
+A high level client to interact with Telegram's API.
+"""
+homepage = "https://codeberg.org/Lonami/tg-mcp"
+documentation = "https://docs.rs/tg-mcp-client"
+repository = "https://codeberg.org/Lonami/tg-mcp"
+keywords = ["mtproto", "telegram", "tl"]
+categories = ["api-bindings"]
+edition = "2024"
+
+[features]
+markdown = ["dep:pulldown-cmark"]
+html = ["dep:html5ever"]
+proxy = ["tg-mcp-mtsender/proxy"]
+parse_invite_link = ["dep:url"]
+fs = ["tokio/fs"]
+default = ["fs"]
+
+[dependencies]
+futures-util = { version = "0.3.34", default-features = false, features = [
+    "alloc"
+] }
+tg-mcp-crypto = { path = "../tg-mcp-crypto", version = "0.12.0" }
+tg-mcp-mtsender = { path = "../tg-mcp-mtsender", version = "0.12.0" }
+tg-mcp-session = { path = "../tg-mcp-session", version = "0.12.0", default-features = false }
+tg-mcp-tl-types = { path = "../tg-mcp-tl-types", version = "0.12.0", features = [
+    "tl-mtproto",
+] }
+html5ever = { version = "0.40.1", optional = true }
+jiff = "0.2.40"
+md5 = "0.8.1"
+mime_guess = "2.0.5"
+pin-project-lite = "0.2"
+pulldown-cmark = { version = "0.13.6", default-features = false, optional = true }
+tokio = { version = "1.54.1", default-features = false, features = [
+    "rt", "macros"
+] }
+tracing.workspace = true
+url = { version = "2.5.8", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.54.1", default-features = false, features = [
+    "signal",
+] }
+tracing-subscriber.workspace = true
+toml = "1.2.1"
+base64 = "0.22"
+qrcode = { version = "0.14", default-features = false, features = ["image"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[[example]]
+name = "ping"
+required-features = ["tg-mcp-session/sqlite-storage"]
+
+[[example]]
+name = "echo"
+required-features = ["tg-mcp-session/sqlite-storage"]
+
+[[example]]
+name = "downloader"
+required-features = ["tg-mcp-session/sqlite-storage"]
+
+[[example]]
+name = "dialogs"
+required-features = ["tg-mcp-session/sqlite-storage"]
+
+[[example]]
+name = "inline-pagination"
+required-features = ["tg-mcp-session/sqlite-storage"]
+
+[[example]]
+name = "send_album"
+required-features = ["tg-mcp-session/sqlite-storage"]
+
+[[example]]
+name = "send_to_channel"
+required-features = ["tg-mcp-session/sqlite-storage"]
+
+[[example]]
+name = "create_channel"
+required-features = ["tg-mcp-session/sqlite-storage"]
+
+[[example]]
+name = "qr_login"
+required-features = ["tg-mcp-session/sqlite-storage"]

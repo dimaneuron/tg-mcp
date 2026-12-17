@@ -1,0 +1,20 @@
+[package]
+name = "tg-mcp-tl-parser"
+version = "2.0.0"
+authors = ["Lonami Exo <totufals@hotmail.com>"]
+license = "MIT OR Apache-2.0"
+description = """
+A parser for Type Language definitions.
+"""
+homepage = "https://codeberg.org/Lonami/tg-mcp"
+documentation = "https://docs.rs/tg-mcp-tl-parser"
+repository = "https://codeberg.org/Lonami/tg-mcp"
+keywords = ["telegram", "tl"]
+categories = ["parser-implementations"]
+edition = "2024"
+
+[dependencies]
+crc32fast = "1.5.4"
+
+[dev-dependencies]
+toml = "1.2.1"
