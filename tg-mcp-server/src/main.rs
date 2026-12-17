@@ -90,8 +90,82 @@ fn print_help() {
     println!("  TG_SESSION   session db path (default ~/.tg-mcp/session.db)");
 }
 
+fn prompt(message: &str) -> Result<String, Box<dyn std::error::Error>> {
+    use std::io::{BufRead as _, Write as _};
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    out.write_all(message.as_bytes())?;
+    out.flush()?;
+    let mut line = String::new();
+    std::io::stdin().lock().read_line(&mut line)?;
+    Ok(line.trim().to_string())
+}
+
+/// Phone + code + (optional) cloud password login.
+async fn phone_login(
+    client: tg_mcp_client::Client,
+    api_id: i32,
+    api_hash: String,
+    phone: Option<String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    use tg_mcp_client::SignInError;
+
+    let phone = match phone {
+        Some(p) => p,
+        None => prompt("Phone number (international format): ")?,
+    };
+    let token = client.request_login_code(&phone, &api_hash).await?;
+    let code = prompt("Login code: ")?;
+    match client.sign_in(&token, &code).await {
+        Ok(_) => {}
+        Err(SignInError::PasswordRequired(password_token)) => {
+            let hint = password_token.hint().unwrap_or("none");
+            let password = prompt(&format!("Cloud password (hint {hint}): "))?;
+            client.check_password(password_token, password.as_bytes()).await?;
+        }
+        Err(e) => return Err(e.into()),
+    }
+    let me = client.get_me().await?;
+    println!("Signed in as {} (@{})", me.full_name(), me.username().unwrap_or_default());
+    Ok(())
+}
+
 async fn login() -> Result<(), Box<dyn std::error::Error>> {
     use tokio::io::AsyncWriteExt;
+
+    // `login [--session <path>] [--qr]` — QR is the only flow; --qr is
+    // accepted for explicitness.
+    let mut session_override: Option<std::path::PathBuf> = None;
+    let args: Vec<String> = std::env::args().skip(2).collect();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--qr" => {}
+            "--session" => {
+                i += 1;
+                session_override = Some(std::path::PathBuf::from(args.get(i).cloned().unwrap_or_default()));
+            }
+            other => {
+                let _ = other;
+            }
+        }
+        i += 1;
+    }
+    if let Some(path) = session_override {
+        std::env::set_var("TG_SESSION", &path);
+    }
+
+    // Explicit phone: skip QR entirely.
+    let mut phone_flag: Option<String> = None;
+    let args: Vec<String> = std::env::args().skip(2).collect();
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == "--phone" {
+            i += 1;
+            phone_flag = args.get(i).cloned();
+        }
+        i += 1;
+    }
 
     let (client, _invoker) = open_client().await?;
     let (api_id, api_hash) = credentials()?;
@@ -99,6 +173,9 @@ async fn login() -> Result<(), Box<dyn std::error::Error>> {
     if client.is_authorized().await? {
         println!("Already authorized.");
         return Ok(());
+    }
+    if let Some(phone) = phone_flag {
+        return phone_login(client, api_id, api_hash, Some(phone)).await;
     }
 
     let qr_path = std::path::Path::new("login-qr.png");
@@ -110,13 +187,23 @@ async fn login() -> Result<(), Box<dyn std::error::Error>> {
             return Err("login timed out (5 min)".into());
         }
 
-        let result = client
+        let result = match client
             .invoke(&tg_mcp_tl_types::functions::auth::ExportLoginToken {
                 api_id,
                 api_hash: api_hash.clone(),
                 except_ids: vec![],
             })
-            .await?;
+            .await
+        {
+            Ok(r) => r,
+            Err(e) => {
+                if e.is("SESSION_PASSWORD_NEEDED") {
+                    println!("This account has 2FA enabled; falling back to phone login.");
+                    return phone_login(client, api_id, api_hash, None).await;
+                }
+                return Err(e.into());
+            }
+        };
 
         use tg_mcp_tl::enums::auth::LoginToken as Token;
         match result {
