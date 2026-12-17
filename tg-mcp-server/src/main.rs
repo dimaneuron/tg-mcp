@@ -53,6 +53,7 @@ async fn open_client() -> Result<(tg_mcp_client::Client, raw::RawInvoker), Box<d
         schema: Arc::new(raw::TlSchema::parse().map_err(|e| format!("schema error: {e}"))?),
         handle: handle.thin.clone(),
         session: Arc::clone(&session),
+        client: None,
     };
     Ok((client, invoker))
 }
@@ -152,11 +153,12 @@ async fn login() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn serve() -> Result<(), Box<dyn std::error::Error>> {
-    let (client, invoker) = open_client().await?;
+    let (client, mut invoker) = open_client().await?;
     if !client.is_authorized().await? {
         return Err("not authorized; run `tg-mcp-server login` first".into());
     }
 
     let client = Arc::new(client);
+    invoker.client = Some(Arc::clone(&client));
     mcp::run(client, Arc::new(invoker)).await
 }

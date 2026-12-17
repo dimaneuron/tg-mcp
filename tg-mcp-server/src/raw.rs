@@ -79,6 +79,152 @@ pub struct RawInvoker {
     pub schema: Arc<TlSchema>,
     pub handle: tg_mcp_mtsender::SenderPoolHandle,
     pub session: Arc<tg_mcp_session::storages::SqliteSession>,
+    pub client: Option<std::sync::Arc<tg_mcp_client::Client>>,
+}
+
+const PEER_TYPES: &[&str] = &["InputPeer", "InputChannel", "InputUser", "InputChatPhoto"];
+
+impl RawInvoker {
+    /// Resolve a peer by name/@username/id from the dialog list, mapping it to
+    /// the raw constructor requested by `want` ("InputPeer", "InputChannel" or
+    /// "InputUser").
+    async fn resolve_peer_raw(&self, target: &str, want: &str) -> Result<Value, String> {
+        let client = self
+            .client
+            .as_ref()
+            .ok_or_else(|| "peer resolution unavailable".to_string())?;
+        let mut dialogs = client.iter_dialogs();
+        let want_id: Option<i64> = target.trim().parse().ok().filter(|v| *v != 0);
+        let norm = target.trim().trim_start_matches('@').to_lowercase();
+
+        while let Some(dialog) = dialogs.next().await.map_err(|e| format!("dialog scan failed: {e}"))? {
+            let peer = dialog.peer();
+            let bare = peer.id().bare_id_unchecked();
+            let name = peer.name().unwrap_or_default().to_lowercase();
+            let username = peer.username().map(|u| u.to_lowercase());
+            let matched = Some(bare) == want_id
+                || name == norm
+                || username.as_deref() == Some(norm.as_str());
+            if !matched {
+                continue;
+            }
+
+            // The peer ref bundles id + access_hash from the session cache.
+            let r = dialog.peer_ref();
+            let id = r.id;
+            let hash = r.auth.hash();
+            let bare = id.bare_id_unchecked();
+            use tg_mcp_session::types::PeerKind;
+            let kind = id.kind();
+
+            return Ok(match want {
+                "InputChannel" => json!({
+                    "@type": "InputChannel", "channel_id": bare, "access_hash": hash
+                }),
+                "InputUser" => json!({
+                    "@type": "InputUser", "user_id": bare, "access_hash": hash
+                }),
+                // InputPeer: users and channels get dedicated constructors,
+                // small groups are addressed by bare chat id.
+                _ => match kind {
+                    PeerKind::User => json!({
+                        "@type": "InputPeerUser", "user_id": bare, "access_hash": hash
+                    }),
+                    PeerKind::Channel => json!({
+                        "@type": "InputPeerChannel", "channel_id": bare, "access_hash": hash
+                    }),
+                    PeerKind::Chat => json!({ "@type": "InputPeerChat", "chat_id": bare }),
+                },
+            });
+        }
+        Err(format!("peer {target:?} not found in dialogs"))
+    }
+
+    /// Pre-process invocation params: replace peer-typed string values
+    /// (chat name, @username or id) with resolved raw structures.
+    async fn resolve_peer_params(
+        &self,
+        def: &Definition,
+        params: &Value,
+    ) -> Result<Value, String> {
+        if !params.is_object() && !params.is_array() {
+            return Ok(params.clone());
+        }
+        let mut out = params.clone();
+        self.resolve_in_def(def, &mut out).await?;
+        Ok(out)
+    }
+
+    fn resolve_in_def<'a>(
+        &'a self,
+        def: &'a Definition,
+        value: &'a mut Value,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), String>> + Send + 'a>> {
+        Box::pin(async move {
+            let obj = match value.as_object_mut() {
+                Some(o) => o,
+                None => return Ok(()),
+            };
+            for p in &def.params {
+                let ty = match &p.ty {
+                    ParameterType::Normal(n) => &n.ty,
+                    ParameterType::Flags => continue,
+                };
+                let field = match obj.get_mut(&p.name) {
+                    Some(f) => f,
+                    None => continue,
+                };
+                self.resolve_in_value(ty, field).await?;
+            }
+            Ok(())
+        })
+    }
+
+    fn resolve_in_value<'a>(
+        &'a self,
+        ty: &'a Type,
+        value: &'a mut Value,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), String>> + Send + 'a>> {
+        Box::pin(async move {
+            if ty.generic_ref {
+                return Ok(());
+            }
+            // vector<inner>
+            if ty.name().eq_ignore_ascii_case("vector") {
+                if let Some(inner) = ty.generic_arg.as_deref() {
+                    if let Some(items) = value.as_array_mut() {
+                        for item in items {
+                            self.resolve_in_value(inner, item).await?;
+                        }
+                        return Ok(());
+                    }
+                }
+                return Ok(());
+            }
+
+            let full = ty.full_name().to_string();
+            if PEER_TYPES.iter().any(|t| t.eq_ignore_ascii_case(&full)) {
+                if let Some(s) = value.as_str() {
+                    let resolved = self.resolve_peer_raw(s, ty.name()).await?;
+                    *value = resolved;
+                    return Ok(());
+                }
+                return Ok(());
+            }
+
+            // Nested constructor object: recurse into its own definition.
+            let ctor = value.get("@type").and_then(Value::as_str).map(str::to_string);
+            if let Some(ctor) = ctor {
+                if let Some(nested) = self.schema.get(&ctor) {
+                    let nested = nested.clone();
+                    let mut v = value.clone();
+                    self.resolve_in_def(&nested, &mut v).await?;
+                    *value = v;
+                }
+            }
+            Ok(())
+        })
+    }
 }
 
 impl RawInvoker {
@@ -95,8 +241,11 @@ impl RawInvoker {
             })?
             .clone();
 
+        // Peer-typed string params (names/@usernames/ids) are resolved here.
+        let params_value = self.resolve_peer_params(&def, &params).await?;
         let empty = Map::new();
-        let params_obj = params.as_object().unwrap_or(&empty);
+        let params_obj = params_value.as_object().unwrap_or(&empty);
+
         // serialize_def writes the constructor id itself.
         let mut body = Vec::new();
         serialize_def(&self.schema, &def, params_obj, &mut body)?;
@@ -476,12 +625,23 @@ fn deserialize_typed(schema: &TlSchema, ty: &Type, cursor: &mut Cursor) -> Resul
             .generic_arg
             .as_deref()
             .ok_or_else(|| "vector without element type".to_string())?;
-        let mut len_bytes = [0u8; 4];
+        // A field vector may be boxed (vector#1cb5c415 first) or bare
+        // (count first). Peek the first 4 bytes to tell them apart.
+        let mut first = [0u8; 4];
         cursor
-            .read_exact(&mut len_bytes)
+            .read_exact(&mut first)
             .map_err(|e| format!("truncated vector: {e}"))?;
-        let len = u32::from_le_bytes(len_bytes) as usize;
-        let mut items = Vec::with_capacity(len.min(10_000));
+        let len = if u32::from_le_bytes(first) == 0x1cb5c415 {
+            let mut len_bytes = [0u8; 4];
+            cursor
+                .read_exact(&mut len_bytes)
+                .map_err(|e| format!("truncated vector: {e}"))?;
+            u32::from_le_bytes(len_bytes) as usize
+        } else {
+            u32::from_le_bytes(first) as usize
+        };
+        let len = len.min(10_000);
+        let mut items = Vec::with_capacity(len);
         for _ in 0..len {
             items.push(deserialize_typed(schema, inner, cursor)?);
         }
