@@ -183,3 +183,6 @@ dual licensed as above, without any additional terms or conditions.
 [contribute code]: https://codeberg.org/Lonami/srsrssrsbot/pulls
 [reporting issues]: https://codeberg.org/Lonami/srsrssrsbot/issues/new
 [extensions to tg-mcp]: https://codeberg.org/Lonami/tg-mcp/wiki/Client-extensions
+
+[grammers]: https://codeberg.org/Lonami/grammers
+[Releases]: https://github.com/dimaneuron/tg-mcp/releases
